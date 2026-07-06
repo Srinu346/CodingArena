@@ -1,0 +1,120 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id Int @id @default(autoincrement())
+
+  username String @unique
+  email    String @unique
+  password String
+
+  avatar String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  contests     Contest[]
+  participants Participant[]
+  submissions  Submission[]
+}
+
+model Contest {
+  id           Int       @id @default(autoincrement())
+  code         String    @unique
+  createdAt    DateTime  @default(now())
+  startedAt    DateTime?
+  duration     Int?
+  problemCount Int?
+
+  ownerId Int
+  owner   User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  participants Participant[]
+  problems     ContestProblem[]
+  submissions  Submission[]
+}
+
+model Participant {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  contestId Int
+  joinedAt  DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contest Contest @relation(fields: [contestId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, contestId])
+}
+
+model Problem {
+  id Int @id @default(autoincrement())
+
+  title     String
+  statement String
+
+  difficulty String
+  topic      String
+
+  timeLimit   Int
+  memoryLimit Int
+
+  ContestProblem ContestProblem[]
+  TestCases      TestCase[]
+  Submissions    Submission[]
+}
+
+model ContestProblem {
+  id Int @id @default(autoincrement())
+
+  contestId Int
+  problemId Int
+
+  order Int
+
+  contest Contest @relation(fields: [contestId], references: [id])
+  problem Problem @relation(fields: [problemId], references: [id])
+
+  @@unique([contestId, problemId])
+}
+
+model TestCase {
+  id Int @id @default(autoincrement())
+
+  input  String
+  output String
+
+  hidden Boolean @default(false)
+
+  problemId Int
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+}
+
+model Submission {
+  id Int @id @default(autoincrement())
+
+  userId    Int
+  contestId Int
+  problemId Int
+
+  code     String
+  language String
+
+  verdict String @default("Pending")
+
+  submittedAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contest Contest @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+}

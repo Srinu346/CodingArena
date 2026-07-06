@@ -1,0 +1,21 @@
+{
+  "name": "collaborativecodingarena",
+  "version": "1.0.0",
+  "description": "",
+  "workspaces": [
+    "app/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "turbo": "^2.10.2",
+    "typescript": "^6.0.3"
+  }
+}
