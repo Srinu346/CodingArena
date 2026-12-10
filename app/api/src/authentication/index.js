@@ -6,9 +6,7 @@ import { authenticateToken } from '../../middleware/index.js';
 
 const authRouter = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || "your_jwt_secret_key";
-console.log("JWT_SECRET:", JWT_SECRET);
 const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || "your_jwt_refresh_secret_key";
-console.log("JWT_REFRESH_SECRET:", JWT_REFRESH_SECRET);
 
 authRouter.post('/login', async (req, res) => {
     const { username, password } = req.body ?? {};
@@ -41,13 +39,13 @@ authRouter.post('/login', async (req, res) => {
             .cookie("accessToken", accessToken, {
                 httpOnly: true,
                 secure: process.env.NODE_ENV === "production",
-                sameSite: "lax",
+                sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
                 maxAge: 60 * 60 * 1000
             })
             .cookie("refreshToken", refreshToken, {
                 httpOnly: true,
                 secure: process.env.NODE_ENV === "production",
-                sameSite: "lax",
+                sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
                 maxAge: 7 * 24 * 60 * 60 * 1000
             })
             .status(200).json({
@@ -99,7 +97,7 @@ authRouter.post('/refresh-token', async (req, res) => {
             .cookie("accessToken", newAccessToken, {
                 httpOnly: true,
                 secure: process.env.NODE_ENV === "production",
-                sameSite: "lax",
+                sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
                 maxAge: 60 * 60 * 1000
             })
             .status(200).json({

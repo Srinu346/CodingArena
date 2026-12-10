@@ -1,2 +1,4 @@
 node_modules
-claude
+claude.env
+**/.env
+node_modules

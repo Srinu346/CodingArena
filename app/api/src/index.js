@@ -21,8 +21,6 @@ app.use('/auth', authRouter);
 app.use('/contest', contestRouter);
 app.use('/submissions', submissionsRouter);
 
-const users = await prisma.user.findMany();
-console.log(users);
 
 app.get('/', (req, res) => {
   res.send('Welcome to the API');

@@ -1,0 +1,57 @@
+databases:
+  - name: codingarena-db
+    plan: free
+    databaseName: cparena
+    user: cparena
+
+services:
+  - type: keyvalue
+    name: codingarena-redis
+    plan: free
+    maxmemoryPolicy: noeviction
+    ipAllowList: []   # private network only
+
+  - type: web
+    name: codingarena-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./app/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: codingarena-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: codingarena-redis
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: WEB_ORIGIN
+        value: https://codingarena-web.vercel.app
+
+  - type: worker
+    name: codingarena-judge
+    runtime: docker
+    plan: starter   # background workers have no free tier
+    dockerfilePath: ./app/judge/Dockerfile.render
+    dockerContext: .
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: codingarena-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: codingarena-redis
+          property: connectionString
+      - key: JUDGE_EXECUTION_MODE
+        value: local

@@ -1,9 +1,20 @@
 import { spawn } from "child_process"
+import { LOCAL_MODE, sandboxSpawnOptions } from "../sandbox.js";
 import { getRuntimeError } from "../runtimeErrors.js";
 
 export async function runCppCode ({workDir, input, limits}){
     return new Promise ((resolve,reject)=>{
-        const child = spawn("docker", [
+        const child = LOCAL_MODE
+            ? spawn("prlimit", [
+                `--as=${Number(limits.memory) * 1024 * 1024}`,
+                "--nproc=64",
+                "--nofile=64",
+                "--fsize=16777216",
+                "--cpu=" + Math.max(1, Math.ceil(limits.time / 1000) + 1),
+                "--",
+                "./solution"
+            ], { cwd: workDir, ...sandboxSpawnOptions() })
+            : spawn("docker", [
                             "run",
                             "--rm",
                             "-i",
