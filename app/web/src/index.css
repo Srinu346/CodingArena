@@ -29,3 +29,51 @@ body {
   background: #0a0a0a;
   color: #fff;
 }
+
+/* ---------- Landing page ---------- */
+@theme {
+  --color-lp-bg: #fbfbfb;
+  --color-lp-card: #ffffff;
+  --color-lp-line: #ebebeb;
+  --color-lp-text: #0a0a0a;
+  --color-lp-muted: #6b6b6b;
+  --color-lp-accent: #1a7f46;
+}
+
+.lp-grid {
+  background-image:
+    linear-gradient(rgb(0 0 0 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(0 0 0 / 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 65% at 50% 0%, #000 15%, transparent 75%);
+}
+
+/* cursor-follow spotlight on cards (--mx/--my are set from JS) */
+.lp-spot { position: relative; isolation: isolate; }
+.lp-spot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(0 0 0 / 0.04), transparent 45%);
+  transition: opacity 0.3s;
+}
+.lp-spot:hover::before { opacity: 1; }
+
+@keyframes caret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.animate-caret { animation: caret 1s steps(1) infinite; }
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(63 185 80 / 0.45); }
+  100% { box-shadow: 0 0 0 8px rgb(63 185 80 / 0); }
+}
+.animate-pulse-ring { animation: pulse-ring 1.4s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-caret, .animate-pulse-ring { animation: none; }
+}
